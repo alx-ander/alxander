@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex Dony</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#f7f4ef;
+  --bg2:#eeeae2;
+  --ink:#141210;
+  --mid:#7a756c;
+  --border:rgba(20,18,16,0.1);
+  --accent:#e8390e;
+  --accent-light:rgba(232,57,14,0.08);
+  --sans:'DM Sans',sans-serif;
+  --serif:'DM Serif Display',Georgia,serif;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden;cursor:none;}
+
+/* ── CURSOR ── */
+#dot{width:8px;height:8px;background:var(--accent);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+#ring{width:32px;height:32px;border:1.5px solid var(--ink);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .25s,height .25s,border-color .25s,opacity .25s;}
+body.on-link #ring{width:52px;height:52px;border-color:var(--accent);opacity:.5;}
+body.on-link #dot{opacity:0;}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:300;padding:1.4rem 4rem;display:flex;justify-content:space-between;align-items:center;transition:background .3s,border-color .3s;}
+nav.stuck{background:rgba(247,244,239,0.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.logo{font-family:var(--serif);font-size:1.15rem;color:var(--ink);text-decoration:none;}
+.nav-links{display:flex;gap:2.5rem;list-style:none;}
+.nav-links a{font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:var(--accent);}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:0 4rem 5rem;
+  position:relative;overflow:hidden;
+}
+.hero-bg-line{position:absolute;top:0;right:12%;bottom:0;width:1px;background:var(--border);pointer-events:none;}
+.hero-eyebrow{
+  font-size:.68rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--mid);margin-bottom:1.25rem;
+  opacity:0;animation:up .6s .2s forwards;
+}
+/* FIX: remove overflow:hidden, use padding-bottom to show descenders */
+.hero-name{
+  display:block;
+  padding-bottom:.18em;
+}
+.hero-name-inner{
+  font-family:var(--serif);
+  font-size:clamp(4.5rem,14vw,12rem);
+  line-height:.95;
+  letter-spacing:-.03em;
+  color:var(--ink);
+  display:block;
+  opacity:0;
+  animation:up .8s .3s forwards;
+}
+.hero-name-inner em{font-style:italic;color:var(--accent);}
+.hero-bottom{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-top:2rem;
+  opacity:0;animation:up .6s .7s forwards;
+}
+.hero-desc{font-size:.9rem;color:var(--mid);line-height:1.7;max-width:360px;}
+.hero-desc strong{color:var(--ink);font-weight:500;}
+.hero-scroll-hint{font-size:.62rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);display:flex;align-items:center;gap:.6rem;flex-shrink:0;}
+.scroll-track{width:1px;height:40px;background:var(--border);position:relative;overflow:hidden;}
+.scroll-fill{position:absolute;top:-100%;left:0;width:100%;height:100%;background:var(--accent);animation:scrollDown 1.6s 1.2s ease-in infinite;}
+@keyframes scrollDown{from{top:-100%;}to{top:100%;}}
+
+/* ── TICKER ── */
+.ticker{background:var(--ink);padding:.85rem 0;overflow:hidden;}
+.ticker-track{display:flex;white-space:nowrap;animation:tick 24s linear infinite;}
+.ticker-item{font-size:.62rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(247,244,239,.4);padding:0 2rem;}
+.ticker-item .dot{color:var(--accent);}
+
+/* ── SECTION BASE ── */
+section{padding:7rem 4rem;position:relative;}
+.s-label{font-size:.62rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--mid);margin-bottom:1.25rem;display:flex;align-items:center;gap:.75rem;}
+.s-label::before{content:'';width:20px;height:1px;background:var(--accent);}
+h2.section-title{font-family:var(--serif);font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.05;letter-spacing:-.025em;margin-bottom:3rem;}
+h2.section-title em{font-style:italic;color:var(--mid);}
+
+/* ── ABOUT ── */
+.about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:5rem;align-items:start;}
+.about-bio{font-size:1rem;color:var(--mid);line-height:1.85;margin-bottom:2rem;}
+.about-bio strong{color:var(--ink);font-weight:500;}
+
+/* COUNT-UP STATS */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:4px;overflow:hidden;}
+.stat-box{background:var(--bg);padding:1.5rem;text-align:center;}
+.stat-num{font-family:var(--serif);font-size:2.6rem;color:var(--accent);line-height:1;display:block;}
+.stat-lbl{font-size:.62rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);margin-top:.3rem;display:block;}
+
+/* ACCORDION */
+.facts{display:flex;flex-direction:column;}
+.fact{border-top:1px solid var(--border);overflow:hidden;}
+.fact:last-child{border-bottom:1px solid var(--border);}
+.fact-q{width:100%;background:none;border:none;font-family:var(--sans);font-size:.88rem;font-weight:500;color:var(--ink);text-align:left;padding:1.1rem 0;display:flex;justify-content:space-between;align-items:center;cursor:none;transition:color .2s;}
+.fact-q:hover{color:var(--accent);}
+.fact-icon{font-size:1.1rem;transition:transform .3s;color:var(--mid);font-weight:300;line-height:1;}
+.fact.open .fact-icon{transform:rotate(45deg);color:var(--accent);}
+.fact-body{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.4,0,.2,1);}
+.fact-body p{font-size:.85rem;color:var(--mid);line-height:1.7;padding-bottom:1rem;}
+
+/* ── PROJECTS ── */
+.projects{background:var(--bg2);}
+.proj-list{display:flex;flex-direction:column;}
+.proj-row{
+  display:grid;grid-template-columns:3rem 1fr auto;
+  gap:2rem;align-items:center;
+  padding:1.6rem 0;
+  border-top:1px solid var(--border);
+  cursor:none;position:relative;
+  transition:padding-left .3s cubic-bezier(.4,0,.2,1);
+}
+.proj-row:last-child{border-bottom:1px solid var(--border);}
+.proj-row::after{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:0;
+  background:var(--accent);transition:width .3s cubic-bezier(.4,0,.2,1);z-index:0;
+}
+.proj-row:hover::after{width:3px;}
+.proj-row:hover{padding-left:.75rem;}
+.proj-row>*{position:relative;z-index:1;}
+.proj-i{font-family:var(--serif);font-size:.95rem;font-style:italic;color:var(--mid);}
+.proj-title{font-size:1.05rem;font-weight:500;margin-bottom:.35rem;transition:color .2s;}
+.proj-row:hover .proj-title{color:var(--accent);}
+.proj-chips{display:flex;gap:.4rem;flex-wrap:wrap;}
+.chip{font-size:.6rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border:1px solid var(--border);border-radius:2px;color:var(--mid);}
+.proj-badge{font-size:.65rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:.35rem .85rem;border-radius:2px;border:1px solid var(--border);color:var(--mid);white-space:nowrap;transition:all .2s;}
+.proj-row:hover .proj-badge{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+
+/* ── SKILL FLIP BOARD ── */
+.skills-section{background:var(--bg);}
+.skills-top{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:end;margin-bottom:3rem;}
+.skills-hint{font-size:.85rem;color:var(--mid);line-height:1.75;}
+.skill-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+.sk-flip{height:140px;cursor:none;perspective:900px;}
+.sk-inner{
+  width:100%;height:100%;position:relative;
+  transform-style:preserve-3d;
+  transition:transform .55s cubic-bezier(.4,0,.2,1);
+}
+.sk-flip.flipped .sk-inner{transform:rotateY(180deg);}
+.sk-front,.sk-back{
+  position:absolute;inset:0;backface-visibility:hidden;
+  border-radius:6px;padding:1.25rem;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.sk-front{
+  background:var(--bg2);border:1px solid var(--border);
+}
+.sk-front-name{font-size:.85rem;font-weight:500;color:var(--ink);}
+.sk-front-hint{font-size:.6rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);opacity:.5;}
+.sk-back{
+  background:var(--ink);border:1px solid var(--ink);
+  transform:rotateY(180deg);
+}
+.sk-back-level{font-size:.62rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;}
+.sk-back-story{font-size:.8rem;color:rgba(247,244,239,.7);line-height:1.55;}
+/* pip bar on front */
+.sk-pips{display:flex;gap:3px;}
+.pip{width:14px;height:3px;border-radius:1px;background:var(--border);}
+.pip.on{background:var(--accent);}
+
+/* ── QUOTE WALL ── */
+.quote-wall{
+  background:var(--ink);color:var(--bg);
+  padding:7rem 4rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:60vh;
+  text-align:center;position:relative;overflow:hidden;
+}
+.quote-wall .s-label{color:rgba(247,244,239,.3);justify-content:center;}
+.quote-wall .s-label::before{background:var(--accent);}
+.qw-text{
+  font-family:var(--serif);
+  font-size:clamp(1.8rem,4vw,3.2rem);
+  line-height:1.25;
+  max-width:720px;
+  margin:2rem auto;
+  transition:opacity .35s,transform .35s;
+  min-height:160px;
+  display:flex;align-items:center;justify-content:center;
+}
+.qw-text em{font-style:italic;color:var(--accent);}
+.qw-text.fade{opacity:0;transform:translateY(12px);}
+.qw-attr{font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(247,244,239,.3);margin-bottom:2rem;}
+.qw-btn{
+  display:inline-flex;align-items:center;gap:.6rem;
+  padding:.75rem 1.75rem;border:1px solid rgba(247,244,239,.15);border-radius:100px;
+  background:none;font-family:var(--sans);font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(247,244,239,.6);cursor:none;transition:all .2s;
+}
+.qw-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+.qw-dots{display:flex;gap:.5rem;margin-top:2rem;}
+.qw-dot{width:6px;height:6px;border-radius:50%;background:rgba(247,244,239,.15);transition:background .3s,transform .3s;cursor:none;}
+.qw-dot.on{background:var(--accent);transform:scale(1.4);}
+
+/* ── CONTACT ── */
+.contact{background:var(--bg2);}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;}
+.c-links{display:flex;flex-direction:column;gap:.5rem;}
+.c-link{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.2rem 1.5rem;border-radius:4px;
+  border:1px solid var(--border);
+  text-decoration:none;color:var(--ink);
+  cursor:none;transition:all .25s;background:var(--bg);
+}
+.c-link:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateX(5px);}
+.c-link:hover .c-type{color:rgba(255,255,255,.6);}
+.c-link:hover .c-link-arrow{transform:translate(3px,-3px);}
+.c-name{font-weight:500;font-size:.9rem;}
+.c-type{font-size:.65rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--mid);margin-top:2px;transition:color .2s;}
+.c-link-arrow{font-size:1rem;transition:transform .2s;}
+/* TYPEWRITER */
+.tw-label{font-size:.62rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);margin-bottom:1rem;}
+.tw-text{font-family:var(--serif);font-size:1.35rem;font-style:italic;line-height:1.55;color:var(--ink);min-height:110px;}
+.tw-cursor{display:inline-block;width:2px;height:1em;background:var(--accent);vertical-align:middle;margin-left:2px;animation:blink .85s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+.c-cta{margin-top:1.75rem;display:inline-flex;align-items:center;gap:.75rem;font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);text-decoration:none;cursor:none;border-bottom:1px solid rgba(232,57,14,.25);padding-bottom:2px;transition:gap .2s;}
+.c-cta:hover{gap:1.2rem;}
+
+/* ── FOOTER ── */
+footer{background:var(--ink);padding:1.25rem 4rem;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(247,244,239,.06);}
+footer span{font-size:.65rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(247,244,239,.25);}
+
+/* ── UTILS ── */
+@keyframes up{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes tick{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s;}
+.reveal.on{opacity:1;transform:none;}
+.reveal-d1{transition-delay:.1s;}
+.reveal-d2{transition-delay:.2s;}
+.reveal-d3{transition-delay:.3s;}
+
+@media(max-width:860px){
+  nav{padding:1.2rem 1.5rem;}
+  .hero{padding:0 1.5rem 4rem;}
+  section,.quote-wall{padding:5rem 1.5rem;}
+  .about-grid,.skills-top,.contact-grid{grid-template-columns:1fr;gap:2.5rem;}
+  .skill-grid{grid-template-columns:repeat(2,1fr);}
+  footer{padding:1rem 1.5rem;flex-direction:column;gap:.4rem;}
+  body{cursor:auto;}
+  #dot,#ring{display:none;}
+}
+</style>
+</head>
+<body>
+<div id="dot"></div>
+<div id="ring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="logo">Alex Dony</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Work</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg-line"></div>
+  <div class="hero-eyebrow">Coimbatore · India · Class of 2027</div>
+  <div class="hero-name">
+    <span class="hero-name-inner">Alex<br><em>Dony.</em></span>
+  </div>
+  <div class="hero-bottom">
+    <p class="hero-desc"><strong>Filmmaker. Builder. Performer.</strong><br>Driven by curiosity and the kind of energy that makes a room pay attention — I contain multitudes.</p>
+    <div class="hero-scroll-hint">
+      <div class="scroll-track"><div class="scroll-fill"></div></div>
+      Scroll
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">Public Speaking <span class="dot">✦</span></span>
+    <span class="ticker-item">Short Films <span class="dot">✦</span></span>
+    <span class="ticker-item">Vibe Coding <span class="dot">✦</span></span>
+    <span class="ticker-item">AI Tools <span class="dot">✦</span></span>
+    <span class="ticker-item">Acting <span class="dot">✦</span></span>
+    <span class="ticker-item">Community Work <span class="dot">✦</span></span>
+    <span class="ticker-item">Startups <span class="dot">✦</span></span>
+    <span class="ticker-item">Card Tricks <span class="dot">✦</span></span>
+    <span class="ticker-item">Public Speaking <span class="dot">✦</span></span>
+    <span class="ticker-item">Short Films <span class="dot">✦</span></span>
+    <span class="ticker-item">Vibe Coding <span class="dot">✦</span></span>
+    <span class="ticker-item">AI Tools <span class="dot">✦</span></span>
+    <span class="ticker-item">Acting <span class="dot">✦</span></span>
+    <span class="ticker-item">Community Work <span class="dot">✦</span></span>
+    <span class="ticker-item">Startups <span class="dot">✦</span></span>
+    <span class="ticker-item">Card Tricks <span class="dot">✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div>
+      <div class="s-label reveal">About</div>
+      <h2 class="section-title reveal reveal-d1">Curious.<br><em>Relentless.</em></h2>
+      <p class="about-bio reveal reveal-d2">I'm a student stepping into the business world — driven by curiosity and a tendency to dive headfirst into <strong>whatever catches my interest</strong>, which is a lot of things.<br><br>From leading teams and building side projects to card tricks, gaming, and bingeing films and TV series at 2am, I bring the same energy to everything I do.</p>
+      <div class="stats-row reveal reveal-d3">
+        <div class="stat-box"><span class="stat-num" data-target="3">0</span><span class="stat-lbl">Prizes won</span></div>
+        <div class="stat-box"><span class="stat-num" data-target="5">0</span><span class="stat-lbl">Projects built</span></div>
+        <div class="stat-box"><span class="stat-num" data-target="17">0</span><span class="stat-lbl">Years young</span></div>
+      </div>
+    </div>
+    <div class="reveal reveal-d2">
+      <div class="facts">
+        <div class="fact">
+          <button class="fact-q">School <span class="fact-icon">+</span></button>
+          <div class="fact-body"><p>Chavara Vidhya Bhavan Matriculation Higher Secondary School, Coimbatore.</p></div>
+        </div>
+        <div class="fact">
+          <button class="fact-q">What I actually do <span class="fact-icon">+</span></button>
+          <div class="fact-body"><p>Write scripts. Build websites with AI. Perform on stage. Lead community projects. Attempt startups. Repeat.</p></div>
+        </div>
+        <div class="fact">
+          <button class="fact-q">The startup story <span class="fact-icon">+</span></button>
+          <div class="fact-body"><p>Tried launching an EdTech startup teaching kids 21st century skills. It didn't work. Learned more from that failure than most learn from success.</p></div>
+        </div>
+        <div class="fact">
+          <button class="fact-q">The film that won <span class="fact-icon">+</span></button>
+          <div class="fact-body"><p>Wrote and produced a short film that won 3rd prize in open competition. Full team effort — script to screen.</p></div>
+        </div>
+        <div class="fact">
+          <button class="fact-q">Off the record <span class="fact-icon">+</span></button>
+          <div class="fact-body"><p>Card tricks. 2am film binges. Reads for fun. Knows how to keep any room entertained.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="projects" id="projects">
+  <div class="s-label reveal">Work</div>
+  <h2 class="section-title reveal reveal-d1">Things I've<br><em>actually done.</em></h2>
+  <div class="proj-list">
+    <div class="proj-row reveal">
+      <span class="proj-i">01</span>
+      <div class="proj-info">
+        <div class="proj-title">Short Film Script</div>
+        <div class="proj-chips"><span class="chip">Scriptwriting</span><span class="chip">Storytelling</span><span class="chip">Team Lead</span></div>
+      </div>
+      <span class="proj-badge">🏆 3rd Prize</span>
+    </div>
+    <div class="proj-row reveal">
+      <span class="proj-i">02</span>
+      <div class="proj-info">
+        <div class="proj-title">Community Service Initiatives</div>
+        <div class="proj-chips"><span class="chip">Leadership</span><span class="chip">Public Speaking</span><span class="chip">Social Impact</span></div>
+      </div>
+      <span class="proj-badge">Ongoing</span>
+    </div>
+    <div class="proj-row reveal">
+      <span class="proj-i">03</span>
+      <div class="proj-info">
+        <div class="proj-title">EdTech Startup</div>
+        <div class="proj-chips"><span class="chip">Entrepreneurship</span><span class="chip">Product Thinking</span><span class="chip">Education</span></div>
+      </div>
+      <span class="proj-badge">Founder</span>
+    </div>
+    <div class="proj-row reveal">
+      <span class="proj-i">04</span>
+      <div class="proj-info">
+        <div class="proj-title">Vibe Coded Websites</div>
+        <div class="proj-chips"><span class="chip">HTML/CSS</span><span class="chip">AI Tools</span><span class="chip">Vibe Coding</span></div>
+      </div>
+      <span class="proj-badge">Builder</span>
+    </div>
+  </div>
+</section>
+
+<!-- SKILL FLIP BOARD -->
+<section class="skills-section" id="skills">
+  <div class="skills-top">
+    <div>
+      <div class="s-label reveal">Skills</div>
+      <h2 class="section-title reveal reveal-d1">What I<br><em>bring.</em></h2>
+    </div>
+    <p class="skills-hint reveal">Click any skill to flip it — see the story behind it and where I'm at. Every one of these was earned by doing the thing.</p>
+  </div>
+  <div class="skill-grid reveal">
+    <!-- JS renders cards here -->
+  </div>
+</section>
+
+<!-- QUOTE WALL -->
+<div class="quote-wall" id="quoteWall">
+  <div class="s-label reveal">What people say</div>
+  <div class="qw-text" id="qwText"></div>
+  <div class="qw-attr" id="qwAttr"></div>
+  <button class="qw-btn" id="qwBtn">Next quote →</button>
+  <div class="qw-dots" id="qwDots"></div>
+</div>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="s-label reveal">Contact</div>
+  <h2 class="section-title reveal reveal-d1">Let's make<br><em>something.</em></h2>
+  <div class="contact-grid">
+    <div class="c-links reveal">
+      <a href="mailto:alx.dony@gmail.com" class="c-link">
+        <div><div class="c-name">alx.dony@gmail.com</div><div class="c-type">Email</div></div>
+        <div class="c-link-arrow">↗</div>
+      </a>
+      <a href="https://instagram.com/alx.dony" target="_blank" class="c-link">
+        <div><div class="c-name">@alx.dony</div><div class="c-type">Instagram</div></div>
+        <div class="c-link-arrow">↗</div>
+      </a>
+      <a href="https://wa.me/919360119772" target="_blank" class="c-link">
+        <div><div class="c-name">+91 93601 19772</div><div class="c-type">WhatsApp</div></div>
+        <div class="c-link-arrow">↗</div>
+      </a>
+    </div>
+    <div class="reveal reveal-d2">
+      <div class="tw-label">What people say</div>
+      <div class="tw-text" id="twEl"></div>
+      <a href="mailto:alx.dony@gmail.com" class="c-cta">Start a conversation →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2025 Alex Dony</span>
+  <span>Coimbatore, India</span>
+</footer>
+
+<script>
+// ── CURSOR ──
+const dot=document.getElementById('dot'),ring=document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  dot.style.left=mx+'px';dot.style.top=my+'px';
+});
+(function animRing(){
+  rx+=(mx-rx)*.12;ry+=(my-ry)*.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+})();
+function bindHover(){
+  document.querySelectorAll('a,button,.proj-row,.fact-q,.sk-flip,.qw-dot,.qw-btn').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('on-link'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('on-link'));
+  });
+}
+
+// ── NAV ──
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('stuck',window.scrollY>60);
+});
+
+// ── REVEAL ──
+const revObs=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){setTimeout(()=>e.target.classList.add('on'),i*70);revObs.unobserve(e.target);}
+  });
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>revObs.observe(el));
+
+// ── COUNT-UP ──
+const countObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const el=e.target,target=+el.dataset.target,dur=1100;
+    let start=null;
+    (function tick(ts){
+      if(!start)start=ts;
+      const p=Math.min((ts-start)/dur,1),ease=1-Math.pow(1-p,3);
+      const val=Math.round(ease*target);
+      if(target===3)el.textContent=val===3?'3rd':val+'';
+      else el.textContent=val;
+      if(p<1)requestAnimationFrame(tick);
+      else el.textContent=target===3?'3rd':target;
+    })(performance.now());
+    countObs.unobserve(el);
+  });
+},{threshold:.6});
+document.querySelectorAll('.stat-num[data-target]').forEach(el=>countObs.observe(el));
+
+// ── ACCORDION ──
+document.querySelectorAll('.fact-q').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const fact=btn.parentElement;
+    const body=fact.querySelector('.fact-body');
+    const isOpen=fact.classList.contains('open');
+    document.querySelectorAll('.fact').forEach(f=>{
+      f.classList.remove('open');
+      f.querySelector('.fact-body').style.maxHeight='0';
+    });
+    if(!isOpen){fact.classList.add('open');body.style.maxHeight=body.scrollHeight+'px';}
+  });
+});
+
+// ── SKILL FLIP BOARD ──
+const skillData=[
+  {name:'Public Speaking',level:'Strong',pips:4,story:'Led assemblies, community events, rooms full of strangers. Never once froze.'},
+  {name:'Acting',level:'Practised',pips:4,story:'Performed on stage multiple times. Can read a room and play to it.'},
+  {name:'Vibe Coding',level:'Growing',pips:3,story:'Built real websites using AI-assisted code. Ships over perfects.'},
+  {name:'AI Tools',level:'Comfortable',pips:3,story:'Uses ChatGPT, Claude and others daily. Knows how to prompt well.'},
+  {name:'Content Writing',level:'Solid',pips:3,story:'Wrote scripts, captions, and short-form content. Knows what lands.'},
+  {name:'Leadership',level:'Natural',pips:4,story:'Led film teams, community projects, and group efforts — without being asked.'},
+  {name:'Filmmaking',level:'Emerging',pips:3,story:'Script to screen. One competition win. More in progress.'},
+  {name:'Entrepreneurship',level:'Learning',pips:2,story:'Attempted a startup. Failed. Learned more from it than most do from winning.'},
+  {name:'Card Tricks',level:'For fun',pips:3,story:'Yes, this is a real skill. Yes, it works at parties.'},
+];
+const grid=document.querySelector('.skill-grid');
+skillData.forEach(sk=>{
+  const card=document.createElement('div');
+  card.className='sk-flip';
+  const pipsHTML=Array.from({length:5},(_,i)=>`<div class="pip${i<sk.pips?' on':''}"></div>`).join('');
+  card.innerHTML=`
+    <div class="sk-inner">
+      <div class="sk-front">
+        <div class="sk-front-name">${sk.name}</div>
+        <div>
+          <div class="sk-pips">${pipsHTML}</div>
+          <div class="sk-front-hint" style="margin-top:.4rem;">click to reveal</div>
+        </div>
+      </div>
+      <div class="sk-back">
+        <div class="sk-back-level">${sk.level}</div>
+        <div class="sk-back-story">${sk.story}</div>
+      </div>
+    </div>`;
+  card.addEventListener('click',()=>card.classList.toggle('flipped'));
+  grid.appendChild(card);
+});
+bindHover();
+
+// ── QUOTE WALL ──
+const quotes=[
+  {text:'He keeps the room entertained — every single time.',attr:'Community event organiser'},
+  {text:'Reads for fun. <em>Actually</em> reads for fun.',attr:'Everyone who knows him'},
+  {text:'Led our team without breaking a sweat.',attr:'Film competition teammate'},
+  {text:'Built a startup at 17. Even failing that takes guts.',attr:'Peer, Coimbatore'},
+  {text:'His script was the best thing we submitted.',attr:'Film competition team'},
+  {text:'Card tricks <em>and</em> websites? Sure, why not.',attr:'Friends, probably'},
+];
+let qi=0;
+const qwText=document.getElementById('qwText');
+const qwAttr=document.getElementById('qwAttr');
+const qwBtn=document.getElementById('qwBtn');
+const qwDots=document.getElementById('qwDots');
+
+quotes.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='qw-dot'+(i===0?' on':'');
+  d.addEventListener('click',()=>showQuote(i));
+  qwDots.appendChild(d);
+});
+
+function showQuote(i){
+  qwText.classList.add('fade');
+  setTimeout(()=>{
+    qi=i;
+    qwText.innerHTML='\u201c'+quotes[qi].text+'\u201d';
+    qwAttr.textContent='— '+quotes[qi].attr;
+    qwText.classList.remove('fade');
+    document.querySelectorAll('.qw-dot').forEach((d,j)=>d.classList.toggle('on',j===qi));
+  },320);
+}
+
+showQuote(0);
+qwBtn.addEventListener('click',()=>showQuote((qi+1)%quotes.length));
+
+// ── TYPEWRITER ──
+const phrases=[
+  '"Keeps the room entertained."',
+  '"Reads for fun. Actually."',
+  '"Led our team without breaking a sweat."',
+  '"Built a startup at 17. Respect."',
+  '"His script won 3rd prize."',
+  '"Card tricks AND websites? Sure."',
+];
+let pi=0,ci=0,deleting=false;
+const twEl=document.getElementById('twEl');
+function typeNext(){
+  const phrase=phrases[pi];
+  if(!deleting){
+    twEl.innerHTML=phrase.slice(0,ci+1)+'<span class="tw-cursor"></span>';
+    ci++;
+    if(ci===phrase.length){deleting=true;setTimeout(typeNext,2400);return;}
+  }else{
+    twEl.innerHTML=phrase.slice(0,ci-1)+'<span class="tw-cursor"></span>';
+    ci--;
+    if(ci===0){deleting=false;pi=(pi+1)%phrases.length;}
+  }
+  setTimeout(typeNext,deleting?36:60);
+}
+typeNext();
+</script>
+</body>
+</html>
